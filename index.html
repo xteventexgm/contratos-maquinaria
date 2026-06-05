@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Alquiler de Equipos - MVC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
+  
+  <nav class="bg-indigo-900 text-white p-4 shadow-lg">
+    <div class="container mx-auto flex items-center justify-between">
+      <h1 class="text-2xl font-bold tracking-wide">TechPower <span class="font-light text-indigo-300">Rental</span></h1>
+      <button id="btn-admin" class="bg-indigo-700 hover:bg-indigo-600 px-4 py-1.5 rounded text-sm font-bold shadow transition flex items-center gap-2">
+        <span id="icono-admin">🔒</span> <span id="texto-admin">Modo Admin</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container mx-auto p-6 mt-4">
+    <div class="flex flex-wrap border-b border-gray-300 mb-6 gap-1" id="tabs">
+      <button onclick="cambiarPestana('tab-catalogo')" class="tab-btn px-4 py-2 bg-white border-t border-l border-r rounded-t-lg font-semibold text-indigo-700 shadow-sm">1. Catálogo</button>
+      <button onclick="cambiarPestana('tab-alquiler')" class="tab-btn px-4 py-2 bg-gray-200 rounded-t-lg text-gray-600 hover:bg-gray-100 transition">2. Nuevo Alquiler</button>
+      <button onclick="cambiarPestana('tab-devolucion')" class="tab-btn px-4 py-2 bg-gray-200 rounded-t-lg text-gray-600 hover:bg-gray-100 transition">3. Devoluciones</button>
+      <button onclick="cambiarPestana('tab-clientes')" class="tab-btn px-4 py-2 bg-gray-200 rounded-t-lg text-gray-600 hover:bg-gray-100 transition">4. Clientes</button>
+      <button onclick="cambiarPestana('tab-vehiculos')" class="tab-btn px-4 py-2 bg-gray-200 rounded-t-lg text-gray-600 hover:bg-gray-100 transition">5. Gest. Vehículos</button>
+      <button onclick="cambiarPestana('tab-equipos')" class="tab-btn px-4 py-2 bg-gray-200 rounded-t-lg text-gray-600 hover:bg-gray-100 transition">6. Gest. Equipos</button>
+    </div>
+
+    <section id="tab-catalogo" class="tab-content block bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Catálogo de Vehículos</h2>
+      <div class="overflow-x-auto mb-8">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">Placa</th><th class="p-3">Tipo</th><th class="p-3">Capacidad (KG)</th><th class="p-3">Volumen (m³)</th><th class="p-3">Estado</th></tr></thead>
+          <tbody id="lista-vehiculos-catalogo" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Catálogo de Equipos Energéticos</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">Equipo</th><th class="p-3">Tipo</th><th class="p-3">Peso</th><th class="p-3">Volumen</th><th class="p-3">Potencia</th><th class="p-3">Costo/Día</th><th class="p-3">Estado</th></tr></thead>
+          <tbody id="lista-equipos-catalogo" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-alquiler" class="tab-content hidden bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Registro de Cliente y Alquiler</h2>
+      <form id="form-alquiler" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded border">
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Cédula</label><div class="flex gap-2 mt-1"><input type="text" id="c-cedula" required class="w-full p-2 border rounded"><button type="button" id="btn-buscar-cliente" class="bg-indigo-500 text-white px-3 rounded hover:bg-indigo-600 transition">🔍</button></div></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Nombres</label><input type="text" id="c-nombres" required class="mt-1 w-full p-2 border rounded"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Apellidos</label><input type="text" id="c-apellidos" required class="mt-1 w-full p-2 border rounded"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Sexo</label><select id="c-sexo" class="mt-1 w-full p-2 border rounded"><option>Masculino</option><option>Femenino</option></select></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Fecha Nacimiento</label><input type="date" id="c-nacimiento" required class="mt-1 w-full p-2 border rounded"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Celular</label><input type="text" id="c-celular" required class="mt-1 w-full p-2 border rounded"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Ubicación del Proyecto</label><input type="text" id="a-ubicacion" required class="mt-1 w-full p-2 border rounded"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Fecha Alquiler</label><input type="date" id="a-inicio" required class="mt-1 w-full p-2 border rounded"></div>
+          <div><label class="block text-xs font-bold text-gray-600 uppercase">Fecha Entrega</label><input type="date" id="a-fin" required class="mt-1 w-full p-2 border rounded"></div>
+        </div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Vehículo de Transporte</label><select id="a-vehiculo" required class="mt-1 w-full p-2 border rounded bg-indigo-50"></select></div>
+        <div><h3 class="text-sm font-bold text-gray-700 uppercase mb-2">Seleccione Equipos Disponibles</h3><div id="contenedor-equipos-alquiler" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 border p-4 rounded max-h-48 overflow-y-auto bg-gray-50"></div></div>
+        <div class="flex justify-end"><button type="submit" class="bg-indigo-600 text-white px-8 py-2 rounded shadow hover:bg-indigo-700 font-bold">Generar Alquiler y Factura</button></div>
+      </form>
+      <div id="factura-resultado" class="hidden mt-6 p-6 border-2 border-indigo-200 bg-indigo-50 rounded-lg"></div>
+    </section>
+
+    <section id="tab-devolucion" class="tab-content hidden bg-white p-6 rounded-lg shadow-md border border-gray-100 relative">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Devolución de Maquinaria</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">ID Alquiler</th><th class="p-3">Cliente</th><th class="p-3">Equipos (Cant.)</th><th class="p-3">Fecha Establecida</th><th class="p-3 text-center">Acciones</th></tr></thead>
+          <tbody id="lista-alquileres-activos" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+      <div id="visor-factura" class="hidden mt-6 p-6 border-2 border-blue-200 bg-blue-50 rounded-lg relative">
+        <button onclick="document.getElementById('visor-factura').classList.add('hidden')" class="absolute top-3 right-4 text-red-500 font-bold text-sm">✖ Cerrar</button>
+        <div id="contenido-visor-factura"></div>
+      </div>
+    </section>
+
+    <section id="tab-clientes" class="tab-content hidden bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Gestión de Clientes</h2>
+      <form id="form-cliente" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 bg-gray-50 p-4 rounded border">
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Cédula</label><input type="text" id="cli-cedula" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Nombres</label><input type="text" id="cli-nombres" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Apellidos</label><input type="text" id="cli-apellidos" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Sexo</label><select id="cli-sexo" class="mt-1 w-full p-2 border rounded admin-input" disabled><option>Masculino</option><option>Femenino</option></select></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Fecha Nacimiento</label><input type="date" id="cli-nacimiento" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Celular</label><input type="text" id="cli-celular" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div class="md:col-span-3 flex justify-end gap-2 mt-2">
+          <button type="button" id="btn-cancelar-edicion" class="hidden bg-gray-500 text-white px-6 py-2 rounded font-bold admin-input" disabled>Cancelar Edición</button>
+          <button type="submit" id="btn-guardar-cliente" class="bg-indigo-600 text-white px-6 py-2 rounded font-bold admin-input" disabled>Guardar Cliente</button>
+        </div>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">Cédula</th><th class="p-3">Nombres y Apellidos</th><th class="p-3">Sexo</th><th class="p-3">Fecha Nacimiento</th><th class="p-3">Celular</th><th class="p-3 text-center">Acciones</th></tr></thead>
+          <tbody id="lista-clientes" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-vehiculos" class="tab-content hidden bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Gestión de Vehículos</h2>
+      <form id="form-vehiculo" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 bg-gray-50 p-4 rounded border">
+        <input type="hidden" id="v-id">
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Placa</label><input type="text" id="v-placa" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Tipo</label><select id="v-tipo" class="mt-1 w-full p-2 border rounded admin-input" disabled><option>Camión</option><option>Furgón</option><option>Plataforma</option></select></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Capacidad (KG)</label><input type="number" id="v-peso" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Volumen (m³)</label><input type="number" step="0.1" id="v-volumen" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div class="md:col-span-4 flex justify-end gap-2 mt-2">
+          <button type="submit" id="btn-guardar-v" class="bg-indigo-600 text-white px-6 py-2 rounded font-bold admin-input" disabled>Guardar Vehículo</button>
+        </div>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">Placa</th><th class="p-3">Tipo</th><th class="p-3">Capacidad (KG)</th><th class="p-3">Volumen (m³)</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr></thead>
+          <tbody id="lista-vehiculos-admin" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-equipos" class="tab-content hidden bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h2 class="text-xl font-bold mb-4 text-gray-700 border-b pb-2">Gestión de Equipos Energéticos</h2>
+      <form id="form-equipo" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 bg-gray-50 p-4 rounded border">
+        <input type="hidden" id="e-id">
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Nombre</label><input type="text" id="e-nombre" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Tipo</label><select id="e-tipo" class="mt-1 w-full p-2 border rounded admin-input" disabled><option>Generador</option><option>UPS</option><option>Transformador</option><option>Banco de baterías</option></select></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Peso (KG)</label><input type="number" id="e-peso" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Volumen (m³)</label><input type="number" step="0.1" id="e-volumen" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Potencia (KW)</label><input type="number" id="e-potencia" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div><label class="block text-xs font-bold text-gray-600 uppercase">Costo/Día ($)</label><input type="number" step="0.01" id="e-costo" required class="mt-1 w-full p-2 border rounded admin-input" disabled></div>
+        <div class="md:col-span-3 flex justify-end gap-2 mt-2">
+          <button type="submit" id="btn-guardar-e" class="bg-indigo-600 text-white px-6 py-2 rounded font-bold admin-input" disabled>Guardar Equipo</button>
+        </div>
+      </form>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-gray-100 text-gray-600"><tr><th class="p-3">Equipo</th><th class="p-3">Tipo</th><th class="p-3">Peso</th><th class="p-3">Volumen</th><th class="p-3">Potencia</th><th class="p-3">Costo/Día</th><th class="p-3">Estado</th><th class="p-3 text-center">Acciones</th></tr></thead>
+          <tbody id="lista-equipos-admin" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function cambiarPestana(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('bg-white', 'text-indigo-700', 'border-t', 'border-l', 'border-r', 'shadow-sm', 'font-semibold');
+        el.classList.add('bg-gray-200', 'text-gray-600');
+      });
+      const tab = document.getElementById(tabId);
+      if(tab) tab.classList.remove('hidden');
+      event.target.classList.remove('bg-gray-200', 'text-gray-600');
+      event.target.classList.add('bg-white', 'text-indigo-700', 'border-t', 'border-l', 'border-r', 'shadow-sm', 'font-semibold');
+    }
+  </script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
